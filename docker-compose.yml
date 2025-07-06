@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: zimplify
+      POSTGRES_PASSWORD: zimplify
+      POSTGRES_DB: zimplify
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zimplify"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+
+  ollama:
+    build:
+      context: ./docker
+      dockerfile: ollama.Dockerfile
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - app_network
+
+  app:
+    build:
+      context: .
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://zimplify:zimplify@db:5432/zimplify
+      OLLAMA_URL: http://ollama:11434
+    volumes:
+      - .:/app
+      - /app/node_modules     # Pour ne pas écraser node_modules du container
+    ports:
+      - "3000:3000"
+      - "5555:5555"
+    entrypoint: ["sh", "./entrypoint.sh"]
+    command: ["npm", "run", "dev"]
+    networks:
+      - app_network
+
+volumes:
+  postgres_data:
+  ollama_data:
+
+networks:
+  app_network:
+    driver: bridge
