@@ -1,7 +1,7 @@
 "use client";
 
-import CodeBlockTextarea from "@/components/CodeBlockTextarea";
 import { Header } from "@/components/Header";
+import MonacoEditorWrapper from "@/components/MonacoEditorWrapper";
 import TypeSheet from "@/components/TypeDisplay";
 import {
   Select,
@@ -101,8 +101,7 @@ export default function HomePage() {
               setTypeCode(defaultType.trim());
             } else if (value === "generic") {
               setTypeCode(genericType.trim());
-            }
-            else if (value === "findTypeGeneric") {
+            } else if (value === "findTypeGeneric") {
               setTypeCode(typeFindTypeGeneric.trim());
             }
           }}
@@ -113,31 +112,30 @@ export default function HomePage() {
           <SelectContent>
             <SelectItem value="default">Type par défaut</SelectItem>
             <SelectItem value="generic">Type générique</SelectItem>
-            <SelectItem value="findTypeGeneric">Type générique avec FindType</SelectItem>
+            <SelectItem value="findTypeGeneric">
+              Type générique avec FindType
+            </SelectItem>
           </SelectContent>
         </Select>
 
-          {/* debug button open sheet */}
-          <button onClick={() => {
-             if(!openSheet) {
-                setOpenSheet(true)
-                console.log("Open Sheet: true");
-             } else {
-                setOpenSheet(false)
-                console.log("Open Sheet: false");
-             }
+        {/* debug button open sheet */}
+        <button
+          onClick={() => {
+            if (!openSheet) {
+              setOpenSheet(true);
+              console.log("Open Sheet: true");
+            } else {
+              setOpenSheet(false);
+              console.log("Open Sheet: false");
             }
-             }>Open Sheet</button>
-
-
+          }}
+        >
+          Open Sheet
+        </button>
 
         <form onSubmit={handleSubmit} className="w-full max-w-2xl space-y-4">
-          <CodeBlockTextarea
-            code={typeCode}
-            editable
-            onChange={setTypeCode}
-            canEdit={true}
-          />
+          <MonacoEditorWrapper value={typeCode} onChange={setTypeCode} />
+
           <button
             type="submit"
             className="px-4 py-2 bg-black text-white rounded hover:bg-gray-800 transition disabled:opacity-50"
@@ -154,12 +152,12 @@ export default function HomePage() {
         )}
 
         {/* {explanation && ( */}
-          <TypeSheet
-            typeCode={typeCode.trim()}
-            open={openSheet}
-            explanation={explanation}
-            onOpenChange={setOpenSheet}
-          />
+        <TypeSheet
+          typeCode={typeCode.trim()}
+          open={openSheet}
+          explanation={explanation}
+          onOpenChange={setOpenSheet}
+        />
         {/* )} */}
       </div>
     </div>

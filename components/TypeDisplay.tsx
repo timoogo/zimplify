@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import CodeBlockTextarea from "./CodeBlockTextarea";
 import SaveTypeDialog from "./saveTypeToDb";
-import { useEffect } from "react";
+
 type TypeSheetProps = {
   typeCode: string;
   explanation: string;
@@ -26,11 +26,10 @@ export default function TypeSheet({
   open,
   onOpenChange,
 }: TypeSheetProps) {
-  
   // Fonction qui découpe l'explication en morceaux texte / code
   const parseExplanation = (exp: string) => {
     const parts: { type: "text" | "code"; content: string }[] = [];
-    const regex = /```(?:ts|typescript)\n([\s\S]*?)```/g;
+    const regex = /```(?:ts|typescript)?\n([\s\S]*?)```/g;
     let lastIndex = 0;
     let match;
 
@@ -60,12 +59,32 @@ export default function TypeSheet({
 
   const explanationParts = parseExplanation(explanation);
 
+  function renderExplanationParts(parts: { type: "text" | "code"; content: string }[]) {
+    return parts.map((part, idx) => {
+      if (part.type === "code") {
+        return (
+          <div key={idx} className="my-4">
+            <CodeBlockTextarea
+              code={part.content}
+              editable={false}
+              language="typescript"
+              canEdit={false}
+            />
+          </div>
+        );
+      }
+
+      return (
+        <p key={idx} className="whitespace-pre-wrap text-sm mb-2 px-2 text-justify">
+          {part.content}
+        </p>
+      );
+    });
+  }
+
   return (
-    <Sheet  open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="overflow-y-auto w-[1000px]"
-      >
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="overflow-y-auto w-[1000px]">
         <SheetHeader>
           <SheetTitle>Détails du type</SheetTitle>
           <SheetDescription>
@@ -81,44 +100,7 @@ export default function TypeSheet({
 
           <div>
             <h3 className="font-semibold mb-2">Explication</h3>
-            {explanationParts.map((part, idx) =>
-              part.type === "code" ? (
-                <div key={idx} className="my-4">
-                  <CodeBlockTextarea
-                    code={part.content}
-                    editable={false}
-                    language="typescript"
-                    canEdit={false}
-                  />
-                </div>
-              ) : (
-                <p
-                  key={idx}
-                  className="whitespace-pre-wrap text-sm mb-2 px-2 text-justify"
-                >
-                  {part.content.split(/(`[\s\S]*?`)/g).map((segment, i) =>
-                    segment.startsWith("`") && segment.endsWith("`") ? (
-                      <code key={i} className="inline-block max-w-full bg-muted px-1 py-0.5 rounded overflow-x-auto">
-                        {segment
-                          .slice(1, -1)
-                          .split("\n")
-                          .map((line, j) => (
-                            <span key={j}>
-                              {line}
-                              {j !==
-                                segment.slice(1, -1).split("\n").length - 1 && (
-                                <br />
-                              )}
-                            </span>
-                          ))}
-                      </code>
-                    ) : (
-                      segment
-                    )
-                  )}
-                </p>
-              )
-            )}
+            {renderExplanationParts(explanationParts)}
           </div>
         </div>
 
