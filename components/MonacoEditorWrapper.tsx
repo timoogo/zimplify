@@ -9,7 +9,7 @@ type Props = {
 
 export default function MonacoEditorWrapper({ value, onChange }: Props) {
   return (
-    <div className="w-full h-max">
+    <div className="w-full h-96">
       <Editor
         height="100%"
         defaultLanguage="typescript"

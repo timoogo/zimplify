@@ -3,6 +3,7 @@
 import { Header } from "@/components/Header";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export default function HomePage() {
   const [answer, setAnswer] = useState<string | null>(null);
@@ -35,8 +36,7 @@ export default function HomePage() {
       });
   
       if (!res.ok) {
-        const errorText = await res.text();
-        throw new Error(`Erreur serveur: ${res.status} - ${errorText}`);
+        toast.error("Erreur serveur: " + res.status);
       }
   
       const data = await res.json();

@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Label } from "@radix-ui/react-label";
+import { toast } from "sonner";
 
 export default function SaveTypeDialog({ typeCode, explanation }: { typeCode: string; explanation: string }) {
   const [title, setTitle] = useState("TypeEntry");
@@ -23,7 +24,6 @@ export default function SaveTypeDialog({ typeCode, explanation }: { typeCode: st
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // ✅ Générer l'explication formatée
     const formattedExplanation = `✅ Explication
 ${exp}
 
@@ -34,18 +34,29 @@ ${codeBlock}
 👉 Résumé express
 ${title}`;
 
-    await fetch("/api/type-entry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title,
-        codeBlock,
-        options,
-        explanation: formattedExplanation,
-      }),
-    });
+    try {
+      const res = await fetch("/api/type-entry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          codeBlock,
+          options,
+          explanation: formattedExplanation,
+        }),
+      });
 
-    alert("Type sauvegardé !");
+      if (res.ok) {
+        toast.success("✅ Type sauvegardé avec succès !");
+      } else if (res.status === 409) {
+        toast.error("🚫 Ce type existe déjà !");
+      } else {
+        toast.error(`💥 Erreur inattendue (${res.status})`);
+      }
+    } catch (err) {
+      console.error("💥 Erreur réseau :", err);
+      toast.error("Erreur réseau ou serveur.");
+    }
   };
 
   useEffect(() => {
