@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import CodeBlockTextarea from "./CodeBlockTextarea";
 import SaveTypeDialog from "./saveTypeToDb";
-
+import { useEffect } from "react";
 type TypeSheetProps = {
   typeCode: string;
   explanation: string;
@@ -26,6 +26,7 @@ export default function TypeSheet({
   open,
   onOpenChange,
 }: TypeSheetProps) {
+  
   // Fonction qui découpe l'explication en morceaux texte / code
   const parseExplanation = (exp: string) => {
     const parts: { type: "text" | "code"; content: string }[] = [];
@@ -60,10 +61,10 @@ export default function TypeSheet({
   const explanationParts = parseExplanation(explanation);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet  open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="overflow-y-auto w-full sm:w-[600px]"
+        className="overflow-y-auto w-[1000px]"
       >
         <SheetHeader>
           <SheetTitle>Détails du type</SheetTitle>
@@ -97,7 +98,7 @@ export default function TypeSheet({
                 >
                   {part.content.split(/(`[\s\S]*?`)/g).map((segment, i) =>
                     segment.startsWith("`") && segment.endsWith("`") ? (
-                      <code key={i} className="bg-muted px-1 py-0.5 rounded">
+                      <code key={i} className="inline-block max-w-full bg-muted px-1 py-0.5 rounded overflow-x-auto">
                         {segment
                           .slice(1, -1)
                           .split("\n")

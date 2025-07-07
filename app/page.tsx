@@ -3,7 +3,6 @@
 import CodeBlockTextarea from "@/components/CodeBlockTextarea";
 import { Header } from "@/components/Header";
 import TypeSheet from "@/components/TypeDisplay";
-import { useState, useEffect } from "react";
 import {
   Select,
   SelectContent,
@@ -11,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useEffect, useState } from "react";
 
 const defaultType = `
 type User = {
@@ -23,6 +23,10 @@ const genericType = `
 type Generic<T> = {
   [key: string]: T;
 }
+`;
+
+const typeFindTypeGeneric = `
+type FindType<A> = A extends string | number | boolean ? A : A extends Array<infer Inner> ? FindType<Inner> : never;
 `;
 
 export default function HomePage() {
@@ -98,6 +102,9 @@ export default function HomePage() {
             } else if (value === "generic") {
               setTypeCode(genericType.trim());
             }
+            else if (value === "findTypeGeneric") {
+              setTypeCode(typeFindTypeGeneric.trim());
+            }
           }}
         >
           <SelectTrigger>
@@ -106,8 +113,23 @@ export default function HomePage() {
           <SelectContent>
             <SelectItem value="default">Type par défaut</SelectItem>
             <SelectItem value="generic">Type générique</SelectItem>
+            <SelectItem value="findTypeGeneric">Type générique avec FindType</SelectItem>
           </SelectContent>
         </Select>
+
+          {/* debug button open sheet */}
+          <button onClick={() => {
+             if(!openSheet) {
+                setOpenSheet(true)
+                console.log("Open Sheet: true");
+             } else {
+                setOpenSheet(false)
+                console.log("Open Sheet: false");
+             }
+            }
+             }>Open Sheet</button>
+
+
 
         <form onSubmit={handleSubmit} className="w-full max-w-2xl space-y-4">
           <CodeBlockTextarea
@@ -131,14 +153,14 @@ export default function HomePage() {
           </p>
         )}
 
-        {explanation && (
+        {/* {explanation && ( */}
           <TypeSheet
             typeCode={typeCode.trim()}
             open={openSheet}
             explanation={explanation}
             onOpenChange={setOpenSheet}
           />
-        )}
+        {/* )} */}
       </div>
     </div>
   );
