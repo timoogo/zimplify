@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/sheet";
 import CodeBlockTextarea from "./CodeBlockTextarea";
 import SaveTypeDialog from "./saveTypeToDb";
+import { useState } from "react";
+import { toast } from "sonner";
 
 type TypeSheetProps = {
   typeCode: string;
@@ -26,6 +28,40 @@ export default function TypeSheet({
   open,
   onOpenChange,
 }: TypeSheetProps) {
+  const [exampleData, setExampleData] = useState<string | null>(null);
+  const [loadingExample, setLoadingExample] = useState(false);
+
+  const handleGenerateExample = async () => {
+    setLoadingExample(true);
+    setExampleData(null);
+    try {
+      const res = await fetch("/api/generate-example", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: typeCode }),
+      });
+
+      if (!res.ok) {
+        throw new Error("La génération de l'exemple a échoué.");
+      }
+
+      const data = await res.json();
+      // Essayer de parser et de reformater pour une belle indentation
+      try {
+        const parsed = JSON.parse(data.example);
+        setExampleData(JSON.stringify(parsed, null, 2));
+      } catch {
+        setExampleData(data.example); // Fallback si le JSON est malformé
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Une erreur est survenue."
+      );
+    } finally {
+      setLoadingExample(false);
+    }
+  };
+
   // Fonction qui découpe l'explication en morceaux texte / code
   const parseExplanation = (exp: string) => {
     const parts: { type: "text" | "code"; content: string }[] = [];
@@ -59,7 +95,9 @@ export default function TypeSheet({
 
   const explanationParts = parseExplanation(explanation);
 
-  function renderExplanationParts(parts: { type: "text" | "code"; content: string }[]) {
+  function renderExplanationParts(
+    parts: { type: "text" | "code"; content: string }[]
+  ) {
     return parts.map((part, idx) => {
       if (part.type === "code") {
         return (
@@ -75,7 +113,10 @@ export default function TypeSheet({
       }
 
       return (
-        <p key={idx} className="whitespace-pre-wrap text-sm mb-2 px-2 text-justify">
+        <p
+          key={idx}
+          className="whitespace-pre-wrap text-sm mb-2 px-2 text-justify"
+        >
           {part.content}
         </p>
       );
@@ -83,7 +124,15 @@ export default function TypeSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          setExampleData(null); // Reset l'exemple à la fermeture
+        }
+        onOpenChange(isOpen);
+      }}
+    >
       <SheetContent side="right" className="overflow-y-auto w-[1000px]">
         <SheetHeader>
           <SheetTitle>Détails du type</SheetTitle>
@@ -102,6 +151,17 @@ export default function TypeSheet({
             <h3 className="font-semibold mb-2">Explication</h3>
             {renderExplanationParts(explanationParts)}
           </div>
+
+          {exampleData && (
+            <div>
+              <h3 className="font-semibold mb-2">Exemple de données</h3>
+              <CodeBlockTextarea
+                code={exampleData}
+                language="json"
+                editable={false}
+              />
+            </div>
+          )}
         </div>
 
         <SheetFooter>
@@ -109,6 +169,13 @@ export default function TypeSheet({
             <SheetClose asChild>
               <Button variant="outline">Fermer</Button>
             </SheetClose>
+
+            <Button
+              onClick={handleGenerateExample}
+              disabled={loadingExample || !typeCode}
+            >
+              {loadingExample ? "Génération..." : "Générer un exemple"}
+            </Button>
 
             <SaveTypeDialog typeCode={typeCode} explanation={explanation} />
           </SheetFooter>
